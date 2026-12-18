@@ -1,0 +1,14 @@
+{
+    "cmake.cmakePath": "C:/Users/陈佳耀/AppData/Local/cmake/cmake-3.29.6-windows-x86_64/bin/cmake.exe",
+    "cmake.environment": {
+        "PATH": "C:/Users/陈佳耀/AppData/Local/cmake/cmake-3.29.6-windows-x86_64/bin;C:/Users/陈佳耀/AppData/Local/ninja;C:/ST/STM32CubeIDE_1.19.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344/tools/bin;C:/Windows/System32;C:/Windows;C:/Windows/System32/Wbem"
+    },
+    "cmake.useCMakePresets": "always",
+    "cmake.configureOnOpen": true,
+    "files.encoding": "utf8",
+    "files.associations": {
+        "*.h": "c"
+    },
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true
+}

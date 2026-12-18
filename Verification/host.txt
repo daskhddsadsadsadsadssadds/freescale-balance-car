@@ -1,0 +1,19 @@
+test_control.c
+attitude.c
+bench.c
+sweep.c
+ground.c
+deadzone.c
+command.c
+control.c
+loops.c
+pid.c
+wheel_speed.c
+正在生成代码...
+PASS: encoder, filter, pitch trim, pitch direction, static calibration, angle, cascade, interlocks, speed, PI limit, mix, commands, bench, sweep, deadzone, comparison, split, pair, response, onset, kick, reverse kick, alternate, independent kick, tracking, air entry, ground
+replay_trim.c
+Offline PD: Kp=20.00 Kd=1.50 trim=6.00 deg
+../../Tests/Data/neutral-20261217.csv  n=37  mean |PWM| (per mille): 119.162 -> 3.784
+  Static replay (uniform + split + kick): peak=9 per mille, changed=0 of 37
+../../Tests/Data/recheck-20261217.csv  n=24  mean |PWM| (per mille): 117.625 -> 6.917
+  Static replay (uniform + split + kick): peak=16 per mille, changed=0 of 24

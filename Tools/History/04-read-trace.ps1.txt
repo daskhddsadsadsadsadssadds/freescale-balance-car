@@ -1,0 +1,27 @@
+# 历史会话片段，仅供审阅。可能涉及电机动作、复位或写入 Flash。不能直接执行。
+$ErrorActionPreference='Stop'
+$cli='C:/ST/STM32CubeIDE_1.19.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.cubeprogrammer.win32_2.2.200.202503041107/tools/bin/STM32_Programmer_CLI.exe'
+$probe='sn=37FF71064E573436638D1443'
+function Read-BoardBytes([string]$addr,[int]$count){
+ $lines=& $cli -c port=SWD $probe mode=HOTPLUG freq=1000 -r8 $addr $count
+ if($LASTEXITCODE -or ($lines -join ' ') -notmatch 'Device ID\s*:\s*0x410'){throw ($lines -join ' ')}
+ $raw=($lines | Where-Object {$_ -match '^\s*0x[0-9A-Fa-f]+\s*:'} | ForEach-Object {($_ -split ':')[1].Trim()}) -join ' '
+ $b=[Convert]::FromHexString(($raw -replace '\s',''))
+ if($b.Length -ne $count){throw 'unexpected read size'}
+ return ,$b
+}
+$n=[BitConverter]::ToUInt32((Read-BoardBytes '0x20003804' 4),0)
+"n=$n"
+if($n -gt 0 -and $n -lt 300){
+$b=Read-BoardBytes '0x20002804' 4096
+for($i=[math]::Max(0,[int]$n-128);$i -lt $n;$i++){
+ $o=32*($i%128)
+ $row=@([BitConverter]::ToUInt16($b,$o),$b[$o+2],$b[$o+3])
+ foreach($j in 4,6,8,10,12,14){$row+=[BitConverter]::ToInt16($b,($o+$j))}
+ foreach($j in 16,20,24){$row+=[Math]::Round([BitConverter]::ToSingle($b,($o+$j)),4)}
+ foreach($j in 28,30){$row+=[BitConverter]::ToInt16($b,($o+$j))}
+ $row -join ','
+}}
+$k=[BitConverter]::ToUInt32((Read-BoardBytes '0x20002800' 4),0)
+"hw=$k"
+if($k -gt 0 -and $k -le 60){$b=Read-BoardBytes '0x20001540' ($k*16);for($i=0;$i -lt $k;$i++){(0..7 | ForEach-Object {[BitConverter]::ToUInt16($b,$i*16+2*$_)}) -join ','}}

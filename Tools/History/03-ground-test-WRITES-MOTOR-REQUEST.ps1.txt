@@ -1,0 +1,55 @@
+# 历史会话片段，仅供审阅。可能涉及电机动作、复位或写入 Flash。不能直接执行。
+$ErrorActionPreference='Stop'
+$cli='C:/ST/STM32CubeIDE_1.19.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.cubeprogrammer.win32_2.2.200.202503041107/tools/bin/STM32_Programmer_CLI.exe'
+$probe='sn=37FF71064E573436638D1443'
+function Read-BoardBytes([string]$addr,[int]$count){
+ $lines=& $cli -c port=SWD $probe mode=HOTPLUG freq=1000 -r8 $addr $count
+ if($LASTEXITCODE -or ($lines -join ' ') -notmatch 'Device ID\s*:\s*0x410'){throw ($lines -join ' ')}
+ $raw=($lines | Where-Object {$_ -match '^\s*0x[0-9A-Fa-f]+\s*:'} | ForEach-Object {($_ -split ':')[1].Trim()}) -join ' '
+ $b=[Convert]::FromHexString(($raw -replace '\s',''))
+ if($b.Length -ne $count){throw 'unexpected read size'}
+ return ,$b
+}
+[byte[]]$check=(Read-BoardBytes '0x08000000' 32768)+(Read-BoardBytes '0x08008000' 12120)
+if([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($check)) -ne '84671AC0453C76CE3EE7FE7CBCC75182DCA97FE7A3C1040FC8AE553805AC1875'){throw 'Readback mismatch'}
+function Read-Sweep {
+ $b=Read-BoardBytes '0x20000244' 393
+ return [pscustomobject]@{
+  key=[BitConverter]::ToUInt32($b,0);result=[BitConverter]::ToUInt32($b,292)
+  halt=$b[392];bench=$b[320];mode=$b[332];angle=[BitConverter]::ToSingle($b,364);rate=[BitConverter]::ToSingle($b,368);acc=[BitConverter]::ToSingle($b,372)
+  l=[BitConverter]::ToSingle($b,380);r=[BitConverter]::ToSingle($b,384);pl=[BitConverter]::ToInt16($b,388);pr=[BitConverter]::ToInt16($b,390)
+ }
+}
+
+function Send-TestRequest([ValidateSet('0x47504435','0x53575032','0x53575033')][string]$code){
+ $msg=& $cli -c port=SWD $probe mode=HOTPLUG freq=1000 -w32 0x20000244 $code -nv
+ if($LASTEXITCODE){throw ($msg -join ' ')}
+}
+$v=New-Object -ComObject SAPI.SpVoice
+$v.Voice=$v.GetVoices('Language=804').Item(0)
+$null=$v.Speak('落地短测，双手离开，不要推车，准备断电。',0)
+$cc=Read-BoardBytes '0x40012C34' 16
+if([BitConverter]::ToUInt32($cc,0) -or [BitConverter]::ToUInt32($cc,12)){throw 'PWM active'}
+foreach($j in 1..3){
+ $w=[Diagnostics.Stopwatch]::StartNew()
+ $f=Read-Sweep
+ "$f ms=$($w.ElapsedMilliseconds)"
+ if($w.ElapsedMilliseconds -gt 200 -or $f.key -or $f.result -ne 0 -or $f.halt -or $f.mode -or $f.bench -or $f.pl -or $f.pr -or !($f.angle -ge -1.45 -and $f.angle -le -0.65 -and [math]::Abs($f.acc) -lt 3 -and [math]::Abs($f.rate) -lt 5 -and [math]::Abs($f.l) -lt 0.03 -and [math]::Abs($f.r) -lt 0.03)){$null=$v.Speak('未启动',0);throw 'Not ready'}
+}
+try{
+ $t=[Diagnostics.Stopwatch]::StartNew()
+ Send-TestRequest 0x47504435
+ while($t.ElapsedMilliseconds -lt 2200){
+  $f=Read-Sweep
+  if($f.halt -or $f.mode -ne 5 -or $f.result -ne 1 -or [math]::Abs($f.pl-$f.pr) -gt 5 -or [math]::Abs($f.pr) -gt 80 -or ($f.pl*$f.pr) -lt 0 -or [math]::Abs($f.pl) -gt 80 -or [math]::Abs($f.angle) -ge 5 -or [math]::Abs($f.rate) -ge 30){break}
+  Send-TestRequest 0x53575032
+ }
+}finally{Send-TestRequest 0x53575033}
+Start-Sleep -Milliseconds 1000
+1..3 | ForEach-Object {"$(Read-Sweep)";Start-Sleep -Milliseconds 200}
+$cc=Read-BoardBytes '0x40012C34' 16
+"CCR1=$([BitConverter]::ToUInt32($cc,0)) CCR4=$([BitConverter]::ToUInt32($cc,12))"
+
+$n=[BitConverter]::ToUInt32((Read-BoardBytes '0x2000153c' 4),0)
+"n=$n"
+if($n -gt 0 -and $n -le 200){[Convert]::ToHexString((Read-BoardBytes '0x200008bc' ($n*16)))}

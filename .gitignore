@@ -1,0 +1,22 @@
+# 编译产物
+build/
+*.log
+*.obj
+*.elf
+*.hex
+*.bin
+*.map
+
+# 归档与历史（过大，不纳入版本管理）
+Archive/
+
+# 压缩包与校验
+*.zip
+SHA256SUMS.txt
+
+# 编辑器与系统
+.vscode/*.log
+MXTmpFiles/
+*.bak
+*.ioc.bak
+.workbuddy/

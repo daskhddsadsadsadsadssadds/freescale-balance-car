@@ -1,0 +1,161 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Configure Debug",
+      "type": "process",
+      "command": "${config:cmake.cmakePath}",
+      "args": [
+        "--preset",
+        "Debug"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "PATH": "C:/Users/陈佳耀/AppData/Local/cmake/cmake-3.29.6-windows-x86_64/bin;C:/Users/陈佳耀/AppData/Local/ninja;C:/ST/STM32CubeIDE_1.19.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344/tools/bin;C:/Windows/System32;C:/Windows;C:/Windows/System32/Wbem;${env:PATH}"
+        }
+      },
+      "problemMatcher": {
+        "owner": "cmake",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^CMake (Error|Warning) at (.+):([0-9]+) (.+)$",
+          "severity": 1,
+          "file": 2,
+          "line": 3,
+          "message": 4
+        }
+      }
+    },
+    {
+      "label": "Build Debug",
+      "type": "process",
+      "command": "${config:cmake.cmakePath}",
+      "args": [
+        "--build",
+        "--preset",
+        "Debug"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "PATH": "C:/Users/陈佳耀/AppData/Local/cmake/cmake-3.29.6-windows-x86_64/bin;C:/Users/陈佳耀/AppData/Local/ninja;C:/ST/STM32CubeIDE_1.19.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344/tools/bin;C:/Windows/System32;C:/Windows;C:/Windows/System32/Wbem;${env:PATH}"
+        }
+      },
+      "problemMatcher": {
+        "owner": "arm-gcc",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^(.+?):([0-9]+):(?:([0-9]+):)?\\s+(?:fatal )?(warning|error|info|note):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      },
+      "dependsOn": "Configure Debug",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Configure Release",
+      "type": "process",
+      "command": "${config:cmake.cmakePath}",
+      "args": [
+        "--preset",
+        "Release"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "PATH": "C:/Users/陈佳耀/AppData/Local/cmake/cmake-3.29.6-windows-x86_64/bin;C:/Users/陈佳耀/AppData/Local/ninja;C:/ST/STM32CubeIDE_1.19.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344/tools/bin;C:/Windows/System32;C:/Windows;C:/Windows/System32/Wbem;${env:PATH}"
+        }
+      },
+      "problemMatcher": {
+        "owner": "cmake",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^CMake (Error|Warning) at (.+):([0-9]+) (.+)$",
+          "severity": 1,
+          "file": 2,
+          "line": 3,
+          "message": 4
+        }
+      }
+    },
+    {
+      "label": "Build Release",
+      "type": "process",
+      "command": "${config:cmake.cmakePath}",
+      "args": [
+        "--build",
+        "--preset",
+        "Release"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "PATH": "C:/Users/陈佳耀/AppData/Local/cmake/cmake-3.29.6-windows-x86_64/bin;C:/Users/陈佳耀/AppData/Local/ninja;C:/ST/STM32CubeIDE_1.19.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.0.202411081344/tools/bin;C:/Windows/System32;C:/Windows;C:/Windows/System32/Wbem;${env:PATH}"
+        }
+      },
+      "problemMatcher": {
+        "owner": "arm-gcc",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^(.+?):([0-9]+):(?:([0-9]+):)?\\s+(?:fatal )?(warning|error|info|note):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      },
+      "dependsOn": "Configure Release",
+      "group": {
+        "kind": "build",
+        "isDefault": false
+      }
+    },
+    {
+      "label": "Test control on PC",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/c",
+        "Tests\\run.cmd"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Open CubeMX configuration",
+      "type": "process",
+      "command": "D:/CubeMx/STM32CubeMX.exe",
+      "args": [
+        "${workspaceFolder}/BalanceLab.ioc"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

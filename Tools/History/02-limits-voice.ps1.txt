@@ -1,0 +1,44 @@
+# 历史会话片段，仅供审阅。可能涉及电机动作、复位或写入 Flash。不能直接执行。
+$ErrorActionPreference='Stop'
+$cli='C:/ST/STM32CubeIDE_1.19.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.cubeprogrammer.win32_2.2.200.202503041107/tools/bin/STM32_Programmer_CLI.exe'
+$probe='sn=37FF71064E573436638D1443'
+function Read-BoardBytes([string]$addr,[int]$count){
+ $lines=& $cli -c port=SWD $probe mode=HOTPLUG freq=1000 -r8 $addr $count
+ if($LASTEXITCODE -or ($lines -join ' ') -notmatch 'Device ID\s*:\s*0x410'){throw ($lines -join ' ')}
+ $raw=($lines | Where-Object {$_ -match '^\s*0x[0-9A-Fa-f]+\s*:'} | ForEach-Object {($_ -split ':')[1].Trim()}) -join ' '
+ $b=[Convert]::FromHexString(($raw -replace '\s',''))
+ if($b.Length -ne $count){throw 'unexpected read size'}
+ return ,$b
+}
+[byte[]]$check=(Read-BoardBytes '0x08000000' 32768)+(Read-BoardBytes '0x08008000' 12120)
+if([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($check)) -ne '84671AC0453C76CE3EE7FE7CBCC75182DCA97FE7A3C1040FC8AE553805AC1875'){throw 'Readback mismatch'}
+function Read-Sweep {
+ $b=Read-BoardBytes '0x20000244' 393
+ return [pscustomobject]@{
+  key=[BitConverter]::ToUInt32($b,0);result=[BitConverter]::ToUInt32($b,292)
+  halt=$b[392];bench=$b[320];mode=$b[332];angle=[BitConverter]::ToSingle($b,364);rate=[BitConverter]::ToSingle($b,368);acc=[BitConverter]::ToSingle($b,372)
+  l=[BitConverter]::ToSingle($b,380);r=[BitConverter]::ToSingle($b,384);pl=[BitConverter]::ToInt16($b,388);pr=[BitConverter]::ToInt16($b,390)
+ }
+}
+
+$v=New-Object -ComObject SAPI.SpVoice
+$v.Voice=$v.GetVoices('Language=804').Item(0)
+$f=Read-Sweep
+if($f.mode -or $f.halt -or $f.key -or $f.pl -or $f.pr -or $f.bench){throw 'not idle'}
+try{
+foreach($phase in 1,2,3){
+ $words=@('慢慢向前，轻靠支撑，保持。','慢慢向后，轻靠支撑，保持。','慢慢回正，保持。')
+ $null=$v.Speak($words[$phase-1],3)
+ $timer=[Diagnostics.Stopwatch]::StartNew()
+ while($timer.ElapsedMilliseconds -lt 6000){
+ $f=Read-Sweep
+ "$phase,$($timer.ElapsedMilliseconds),$($f.angle),$($f.acc),$($f.rate),$($f.pl),$($f.pr)"
+ if($f.mode -or $f.halt -or $f.key -or $f.pl -or $f.pr -or $f.bench -or [Math]::Abs($f.angle) -gt 8){throw 'stop'}
+ Start-Sleep -Milliseconds 120
+ }
+}
+}finally{$null=$v.Speak('测量结束，请回正靠稳。',2)}
+1..3 | ForEach-Object {"$(Read-Sweep)";Start-Sleep -Milliseconds 200}
+$cc=Read-BoardBytes '0x40012C34' 16
+"CCR1=$([BitConverter]::ToUInt32($cc,0)) CCR4=$([BitConverter]::ToUInt32($cc,12))"
+

@@ -1,0 +1,6 @@
+build/
+*.log
+MXTmpFiles/
+*.bak
+*.ioc.bak
+.vscode/*.log

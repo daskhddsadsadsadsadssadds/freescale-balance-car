@@ -1,0 +1,3 @@
+config load E:/stm32CubeHal/BalanceLab/BalanceLab.ioc
+project generate E:/stm32CubeHal/BalanceLab
+exit

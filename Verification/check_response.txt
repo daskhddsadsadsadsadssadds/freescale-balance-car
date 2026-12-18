@@ -1,0 +1,11 @@
+response-20261217.csv {
+  samples: 180,
+  maxRun: 11,
+  events: [ { state: 'right 1', first_ms: 4680, flag_ms: 4930 } ]
+}
+front-20261217.csv { samples: 180, maxRun: 2, events: [] }
+pd-check-20261217.csv {
+  samples: 180,
+  maxRun: 33,
+  events: [ { state: 'right -1', first_ms: 7860, flag_ms: 8110 } ]
+}
