@@ -3,11 +3,27 @@
  * @brief   三环计算。建议按速度环 → 直立环 → 转向环 → 电机分配的顺序阅读。
  *
  * 约定：向前运动、车身前倾均为正。左轮快于右轮时差速为正。
+ *
+ * 【本文件四大函数的职责与调用关系】
+ *
+ *   speed_loop(target_rps, wheels, &integral)  ──▶ 输出 target_deg（目标倾角）
+ *        │  速度环 PI：把「平均轮速」锁到目标，抑制前进漂移
+ *        ▼
+ *   angle_loop(target_deg, pose)  ──▶ 输出 common（两轮公共 PWM）
+ *        │  直立环 PD：让车身跟踪目标倾角，这是「站得住」的核心
+ *        ▼
+ *   turn_loop(target_diff_rps, wheels, &integral) ──▶ 输出 diff_pwm（差速 PWM）
+ *        │  转向环 PI：把「左右轮速之差」锁到目标，实现转向
+ *        ▼
+ *   mix_wheels(common, diff_pwm) ──▶ 输出 MotorOutput（最终左右轮 PWM）
+ *        左轮 = common + diff/2，右轮 = common - diff/2
+ *
+ * 调用频率：angle_loop 每 10ms（内环最快），speed_loop / turn_loop 每 50ms
+ * （外环较慢，因为轮速采样需要累计计数才有意义）。
  */
 #include "loops.h"
 #include "car_config.h"
 #include "pid.h"
-#include <math.h>
 
 /* 01 · 速度外环 PI，每 50 ms 更新 --------------------------------------- */
 float speed_loop(float target_rps, WheelSpeed wheels, float *integral)
@@ -24,24 +40,7 @@ float speed_loop(float target_rps, WheelSpeed wheels, float *integral)
 float angle_loop(float target_deg, const Attitude *pose)
 {
     /* 车身比目标更向前倾，轮子要向前追赶重心，所以这里用实际角减目标角。 */
-    const float error = pose->angle_deg - target_deg;
-    const float mag = fabsf(error);
-
-    /* 小角度降增益：平衡点附近（|误差| ≤ ANGLE_SOFT_DEG）用较低增益压抖动，
-     * 超过后平滑过渡回 ANGLE_KP，保留大角度的强抗倒能力。这样既稳又抗倒。 */
-    float kp = ANGLE_KP;
-    if (mag < ANGLE_SOFT_DEG)
-    {
-        kp = ANGLE_SOFT_KP;
-    }
-    else if (mag < 2.0f * ANGLE_SOFT_DEG)
-    {
-        /* 中间段线性插值，避免增益突变引入新的抖动。 */
-        const float t = (mag - ANGLE_SOFT_DEG) / ANGLE_SOFT_DEG;
-        kp = ANGLE_SOFT_KP + (ANGLE_KP - ANGLE_SOFT_KP) * t;
-    }
-
-    const float proportional = kp * error;
+    const float proportional = ANGLE_KP * (pose->angle_deg - target_deg);
 
     /* 阻尼项符号由实车验证：正号（+Kd*rate）在 Kp=45 时能稳定平衡，
      * 只表现为前后来回动；改成负号后出现左右大幅震荡。故保持正号。 */

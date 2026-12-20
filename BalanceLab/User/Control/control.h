@@ -3,6 +3,17 @@
  * @brief   整车控制接口与状态。
  *
  * 每次先传入一条命令，再运行 control_step。所有控制计算都可以脱离单片机测试。
+ *
+ * 【控制模式状态机】
+ *   MODE_IDLE ──A/B/C 命令──▶ MODE_ANGLE / MODE_SPEED / MODE_TURN
+ *   任一运行模式 ──倾倒(must_stop)──▶ MODE_IDLE（可扶正自动恢复）
+ *   任一运行模式 ──硬件故障(halt)──▶ MODE_FAULT（锁死，需复位）
+ *
+ *   - MODE_ANGLE：只跑直立环（内环），车会以一个前倾角匀速前进。
+ *   - MODE_SPEED：直立环 + 速度环（把平均速度锁 0，车停在原地）。上电自动平衡进入此模式。
+ *   - MODE_TURN ：再加转向环，支持差速转向（可前进+转向同时）。
+ *   - MODE_FAULT：硬件故障锁死，只保留遥测，必须排除故障后复位。
+ *   - MODE_SWEEP：仅 ST-Link 架空起转测试用，正常控制不涉及。
  */
 #ifndef BALANCE_CONTROL_H
 #define BALANCE_CONTROL_H
