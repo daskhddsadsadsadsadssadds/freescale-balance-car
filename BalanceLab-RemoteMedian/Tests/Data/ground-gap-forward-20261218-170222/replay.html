@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BalanceLab 落地回放</title>
+<style>body{background:#f0f4f6;color:#183043;font:16px/1.6 system-ui;margin:3% auto;max-width:960px;padding:0 18px}section{background:white;border-radius:14px;padding:18px;margin:16px 0}h1,h2,p{margin:6px 0}h2{font-size:18px}select,input{accent-color:#006960;font:inherit}select{padding:6px;max-width:100%}svg,input{display:block;width:100%}b{color:#006960}strong{color:#b34c11}small{color:#526574}#vals{font-variant-numeric:tabular-nums}input{margin:16px 0}</style>
+<small>BalanceLab　/　实车记录　/　2026.12.18</small><h1>接管后的 560 毫秒</h1>
+<p>车身从 +1.38° 回到 +0.47°，随后再次前倾。560 ms 时重力角达到 +10.80°，角速度达到 +31.84°/s，程序切断输出。</p>
+<section><h2>① 实测融合角（°）</h2><svg id="angle" viewBox="0 0 900 170"></svg>
+<h2>② 电机指令（%）</h2><b>实测两轮</b>　<strong>离线回放</strong>　<select id="choice" aria-label="回放参数"><option value="1,18">Kd 1.0</option><option value="1.5,18">原参数 Kd 1.5</option><option value="2,18">Kd 2.0</option><option value="1.5,24">Kd 1.5，补偿拐点 24‰</option><option value="1.5,30">Kd 1.5，补偿拐点 30‰</option></select>
+<svg id="motor" viewBox="0 0 900 200"></svg>
+<label for="cursor">拖动查看同一时间的两条曲线（毫秒）</label><input id="cursor" type="range" min="0" max="56" value="12">
+<div id="vals" aria-live="polite"></div><p id="summary"></p></section>
+<section><h2>怎么读这张图</h2>
+<p>实测 Kp = 25，Kd = 1.5。原始指令为 25 × 融合角 + Kd × 角速度，取整后按补偿曲线映射，单位为千分比。默认输入 18‰ 对应输出 70‰，最高 80‰。负值表示反向指令，不能据此认定轮子已反转。</p>
+<p>回放沿用实测姿态和停机时刻，切换参数只改变计算出的指令。实车换参数后姿态也会变，这张图无法预测平衡效果。</p>
+<small>原始数据来自 ground-gap-forward-20261218-170222/imu.csv，每 10 ms 一帧。回放不连接设备。</small></section>
+<script>
+const rows=[[0,1.379,-0.1021,73,1.377],[10,1.4093,-0.3006,73,3.0401],[20,1.4002,-3.2243,72,2.5355],[30,1.3669,-4.7739,71,2.0744],[40,1.3203,-4.1556,71,1.0723],[50,1.2465,-3.8884,71,-0.4639],[60,1.2218,-1.9418,71,0.9616],[70,1.1746,-1.7281,71,-0.2881],[80,1.1612,-1.2624,71,1.1234],[90,1.16,-4.7892,70,3.4438],[100,1.2252,-6.9189,70,7.8102],[110,1.1421,-15.1632,5,4.5014],[120,0.8278,-19.0945,-11,-5.2157],[130,0.566,-12.4533,-4,-6.1604],[140,0.4689,-0.7968,27,-3.8982],[150,0.5291,3.7834,70,1.6249],[160,0.6177,3.5467,70,3.2228],[170,0.6011,0.7376,59,-0.5748],[180,0.6239,1.6154,70,0.9467],[190,0.6959,1.6307,70,3.428],[200,0.6526,0.2337,59,-1.5827],[210,0.624,0.6918,59,-1.1178],[220,0.6332,2.6154,70,-0.1993],[230,0.674,3.8673,71,0.7777],[240,0.6857,3.9818,71,-0.6893],[250,0.7244,4.7299,71,0.304],[260,0.763,5.6002,71,-0.0895],[270,0.7859,6.2643,72,-1.1658],[280,0.8379,7.6002,72,-0.3356],[290,0.9124,8.6841,73,0.3085],[300,0.9772,9.3024,73,-0.409],[310,1.0029,9.333,73,-2.3073],[320,1.1057,10.7605,74,0.8669],[330,1.2005,9.8597,74,1.0173],[340,1.3349,8.0124,74,3.994],[350,1.3393,4.8979,74,-0.8468],[360,1.3112,5.9284,74,-2.9705],[370,1.4039,11.4704,75,0.3261],[380,1.5396,10.1727,76,3.2074],[390,1.5887,8.8444,75,-0.3408],[400,1.5623,10.4856,76,-4.8688],[410,1.7159,15.165,78,1.8118],[420,1.8978,12.9971,78,4.4417],[430,1.9003,7.8444,77,-1.821],[440,1.9145,11.9131,78,-3.2262],[450,2.0654,15.1345,79,2.0442],[460,2.2019,15.4398,80,1.3218],[470,2.2368,14.6841,80,-3.2492],[480,2.3652,17.646,80,0.0141],[490,2.5221,17.5238,80,1.619],[500,2.6181,16.8826,80,-0.9482],[510,2.9615,22.3864,80,8.817],[520,3.0362,20.3559,80,-3.277],[530,3.1156,22.5315,80,-4.0332],[540,3.272,24.4398,80,-1.0415],[550,3.5842,29.3788,80,4.4868],[560,4.0405,31.8444,0,10.7984]], el=id=>document.getElementById(id);
+function compensate(raw, peak) {
+    const x = Math.abs(raw);
+    if (x <= 6) return raw;
+    const y = x < peak ? 6 + (x-6)*64/(peak-6) : 70 + (x-peak)*10/(80-peak);
+    return Math.sign(raw)*Math.min(80,Math.round(y));
+}
+
+function chart(id,lines,lo,hi,ticks,h){
+const x=i=>50+i*14.5,y=v=>12+(hi-v)/(hi-lo)*(h-42);
+let s=ticks.map(t=>'<path d="M50 '+y(t)+'H862" stroke="#ccd7dd"/><text x="12" y="'+(y(t)+5)+'">'+t+'</text>').join('');
+for(let i=0;i<=56;i+=8)s+='<text x="'+x(i)+'" y="'+(h-6)+'" text-anchor="middle">'+i*10+'</text>';
+lines.forEach((a,j)=>s+='<polyline fill="none" stroke="'+(j?'#bd5314':'#006960')+'" stroke-width="3" stroke-dasharray="'+(j?'7 4':'none')+'" points="'+a.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>');
+el(id).innerHTML=s+'<path stroke="#27394b" d="M'+x(+el('cursor').value)+' 6V'+(h-26)+'"/>'}
+function draw(){
+let [kd,p]=el('choice').value.split(',').map(Number), i=+el('cursor').value;
+let a=rows.map(([t,f,w])=>t===560?0:compensate(Math.trunc(25*f+kd*w),p)/10);
+chart('angle',[rows.map(r=>r[1])],0,4.3,[0,1,2,3,4],170);
+chart('motor',[rows.map(r=>r[3]/10),a],-8,8,[-8,-4,0,4,8],200);
+let [t,f,w,u,g]=rows[i];el('vals').textContent=t+' ms　融合角 '+f.toFixed(2)+'°　重力角 '+g.toFixed(2)+'°　角速度 '+w.toFixed(2)+'°/s　实测 '+u/10+'%　回放 '+a[i]+'%';
+el('summary').textContent='回放中反向指令共 '+10*a.filter(v=>v<0).length+' ms，达到限幅共 '+10*a.filter(v=>Math.abs(v)===8).length+' ms。'}
+el('choice').onchange=el('cursor').oninput=draw;draw();</script></html>

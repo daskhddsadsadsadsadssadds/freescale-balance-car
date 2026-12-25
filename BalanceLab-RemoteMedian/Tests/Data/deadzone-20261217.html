@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>平衡车实验 · 从 5% 到 7%</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f7f9;color:#142c3d;margin:0;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:930px;margin:auto;padding:30px 18px 56px}header{border-top:5px solid #08776b;padding:16px 0 5px}small,footer{color:#466174}
+h1{font-size:clamp(25px,4vw,36px);margin:6px 0}h2{font-size:21px;margin:0 0 10px}section{background:white;border:1px solid #d9e3e8;border-radius:12px;padding:clamp(14px,3vw,26px);margin-top:18px}
+p{margin:8px 0}b,.hit{color:#006e63}strong{color:#9a4412}.hit{font-weight:700}.zero{color:#6a7982}
+svg{width:100%;max-width:760px;display:block;margin:0 auto}svg text{font:14px system-ui,sans-serif;fill:#45586c}
+input{width:100%;accent-color:#08776b;cursor:pointer}output{font-weight:750;font-size:1.16em}
+button{background:white;border:1px solid #b7cbd1;color:#144553;cursor:pointer;border-radius:6px;padding:6px 12px;margin:3px;font-size:15px}
+button:hover,button:focus-visible{background:#e3f4f0}.panel{background:#f2f8f7;padding:14px;border-radius:8px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:555px;font:15px/1.5 Consolas,monospace}
+td,th{text-align:right;padding:8px;border-bottom:1px solid #e2e9ed}th{background:#f0f5f7;color:#314b60;font:600 14px system-ui}
+tr.on{background:#e3f4f0}pre{background:#f2f5f6;white-space:pre-wrap;padding:12px}footer{font-size:14px;margin-top:20px}
+@media print{body{background:white}section{break-inside:avoid}button,input{display:none}main{padding:0}}
+</style><main>
+<header><small>BALANCE LAB　/　直立环实验　·　2026-12-17</small>
+<h1>给了 5% 的指令，车轮为什么没动？</h1>
+<p>架空实测中，5% 时两轮都没转。指令提高到 7% 后，前进方向两轮都转了，<strong>后退方向只有右轮起转</strong>。下面用同一组数据看看补偿能做什么。</p></header>
+<section><h2>01　拖动滑块，观察低速指令</h2>
+<p>横轴是原始指令幅值，纵轴是实际给出的占空比。灰色虚线表示原指令，<b>绿色曲线表示补偿后的输出</b>。正反方向使用同一条曲线。</p>
+<svg viewBox="0 0 660 300" role="img" aria-label="原始指令和补偿后的幅值对应关系，单位为百分比">
+<path d="M55 22V260 M55 260H615" stroke="#dae3e9" fill="none"/><text x="55" y="284" text-anchor="middle">0%</text><text x="46" y="265" text-anchor="end">0%</text>
+<path d="M135 22V260 M55 226H615" stroke="#dae3e9" fill="none"/><text x="135" y="284" text-anchor="middle">2%</text><text x="46" y="231" text-anchor="end">2%</text>
+<path d="M215 22V260 M55 192H615" stroke="#dae3e9" fill="none"/><text x="215" y="284" text-anchor="middle">4%</text><text x="46" y="197" text-anchor="end">4%</text>
+<path d="M295 22V260 M55 158H615" stroke="#dae3e9" fill="none"/><text x="295" y="284" text-anchor="middle">6%</text><text x="46" y="163" text-anchor="end">6%</text>
+<path d="M375 22V260 M55 124H615" stroke="#dae3e9" fill="none"/><text x="375" y="284" text-anchor="middle">8%</text><text x="46" y="129" text-anchor="end">8%</text>
+<path d="M455 22V260 M55 90H615" stroke="#dae3e9" fill="none"/><text x="455" y="284" text-anchor="middle">10%</text><text x="46" y="95" text-anchor="end">10%</text>
+<path d="M535 22V260 M55 56H615" stroke="#dae3e9" fill="none"/><text x="535" y="284" text-anchor="middle">12%</text><text x="46" y="61" text-anchor="end">12%</text>
+<path d="M615 22V260 M55 22H615" stroke="#dae3e9" fill="none"/><text x="615" y="284" text-anchor="middle">14%</text><text x="46" y="27" text-anchor="end">14%</text>
+<path d="M55 260L615 22" stroke="#758894" stroke-dasharray="8,5" stroke-width="2"/>
+<polyline id="curve" fill="none" stroke="#08776b" stroke-width="3" points="55,260.0 59,258.3 63,256.6 67,254.9 71,253.2 75,251.5 79,249.8 83,248.1 87,246.4 91,244.7 95,243.0 99,241.3 103,239.6 107,237.9 111,236.2 115,234.5 119,232.8 123,231.1 127,229.4 131,227.7 135,226.0 139,224.3 143,222.6 147,219.2 151,217.5 155,215.8 159,212.4 163,209.0 167,205.6 171,203.9 175,200.5 179,197.1 183,193.7 187,190.3 191,186.9 195,183.5 199,180.1 203,176.7 207,173.3 211,169.9 215,166.5 219,163.1 223,161.4 227,158.0 231,154.6 235,151.2 239,149.5 243,147.8 247,144.4 251,142.7 255,141.0 259,139.3 263,137.6 267,135.9 271,134.2 275,132.5 279,130.8 283,130.8 287,129.1 291,127.4 295,125.7 299,124.0 303,124.0 307,122.3 311,120.6 315,118.9 319,118.9 323,117.2 327,115.5 331,115.5 335,113.8 339,112.1 343,112.1 347,110.4 351,108.7 355,108.7 359,107.0 363,107.0 367,105.3 371,103.6 375,103.6 379,101.9 383,101.9 387,100.2 391,100.2 395,98.5 399,96.8 403,96.8 407,95.1 411,95.1 415,93.4 419,93.4 423,91.7 427,90.0 431,90.0 435,88.3 439,88.3 443,86.6 447,84.9 451,84.9 455,83.2 459,81.5 463,81.5 467,79.8 471,78.1 475,78.1 479,76.4 483,74.7 487,73.0 491,73.0 495,71.3 499,69.6 503,67.9 507,66.2 511,66.2 515,64.5 519,62.8 523,61.1 527,59.4 531,57.7 535,56.0 539,54.3 543,52.6 547,50.9 551,49.2 555,47.5 559,45.8 563,44.1 567,42.4 571,40.7 575,39.0 579,37.3 583,35.6 587,33.9 591,32.2 595,30.5 599,28.8 603,27.1 607,25.4 611,23.7 615,22.0"/>
+<path id="guide" stroke="#b8571c" fill="none" stroke-dasharray="3,4"/><circle id="cursor" r="6" fill="#b8571c"/>
+</svg>
+<div class="panel"><label for="slider">原始指令　</label><output id="label" for="slider"></output>
+<input id="slider" type="range" min="-140" max="140" value="50" step="1">
+<div><button type="button" data-pwm="-60">-6%</button><button type="button" data-pwm="-50">-5%</button><button type="button" data-pwm="0">0%</button><button type="button" data-pwm="20">2%</button><button type="button" data-pwm="40">4%</button><button type="button" data-pwm="50">5%</button><button type="button" data-pwm="60">6%</button><button type="button" data-pwm="120">12%</button></div>
+<p id="explain" aria-live="polite"></p></div>
+<p>指令幅值在 2% 以内不变，5% 时增加 2 个百分点，到 12% 时补偿退出。曲线展示数学映射。架空对比实验只测试了下表的八组输入，输出另有 8% 限幅。</p></section>
+<section><h2>02　用实测轮速验证起转</h2>
+<p>轮速单位为转/秒。每个输入先测原指令，等车轮停稳，再测补偿指令。每档约 350 毫秒，表内取最后三次测速的平均值。</p>
+<div class="scroll"><table><thead><tr><th colspan="2">指令</th><th colspan="2">补偿前轮速</th><th colspan="2">补偿后轮速</th></tr><tr><th>原始</th><th>补偿</th><th>左轮</th><th>右轮</th><th>左轮</th><th>右轮</th></tr></thead><tbody><tr data-input="30"><td>3%</td><td>3.5%</td><td class="zero">0.000</td><td class="zero">0.000</td><td class="zero">0.000</td><td class="zero">0.000</td></tr>
+<tr data-input="40"><td>4%</td><td>5.5%</td><td class="zero">0.000</td><td class="zero">0.000</td><td class="zero">0.000</td><td class="zero">0.000</td></tr>
+<tr data-input="50"><td>5%</td><td>7%</td><td class="zero">0.000</td><td class="zero">0.000</td><td class="hit">0.256</td><td class="hit">0.265</td></tr>
+<tr data-input="60"><td>6%</td><td>7.9%</td><td class="zero">0.000</td><td class="">0.217</td><td class="hit">0.320</td><td class="hit">0.333</td></tr>
+<tr data-input="-30"><td>-3%</td><td>-3.5%</td><td class="zero">0.000</td><td class="zero">0.000</td><td class="zero">0.000</td><td class="zero">0.000</td></tr>
+<tr data-input="-40"><td>-4%</td><td>-5.5%</td><td class="zero">0.000</td><td class="zero">0.000</td><td class="zero">0.000</td><td class="zero">0.000</td></tr>
+<tr data-input="-50"><td>-5%</td><td>-7%</td><td class="zero">0.000</td><td class="zero">0.000</td><td class="zero">0.000</td><td class="hit">-0.260</td></tr>
+<tr data-input="-60"><td>-6%</td><td>-7.9%</td><td class="zero">0.000</td><td class="">-0.213</td><td class="hit">-0.290</td><td class="hit">-0.329</td></tr></tbody></table></div>
+<p><b>读表练习</b>　对照 +6% 和 −6% 两行。右轮在补偿前已经起转，左轮仍为零。提高到 ±7.9% 后，两轮在两个方向都起转。每种情况只测了一次。</p></section>
+<section><h2>03　把起转结果放回直立环</h2>
+<p>在目标角为零时，直立环根据相对平衡点的倾角 θ 和角速度 ω 计算输出。当前参数是 Kp = 20、Kd = 1.5，指令单位为千分比。</p>
+<pre>u = 20 × θ + 1.5 × ω
+θ = 2.5°，ω = 0°/秒　→　u = 50‰　→　补偿后 70‰</pre>
+<p>实现时先取幅值，用 t²(3 − 2t) 平滑过渡，再恢复符号。上升段 t = (|u| − 20) / 30，退出段 t = (120 − |u|) / 70。将 20 倍平滑函数值四舍五入后加到幅值上。区间外不增加指令。</p>
+<p>将 61 帧静止记录按校正后的零点回放，最大指令幅值为 16‰，没有一帧被放大。这只能说明这些静止样本未触发补偿。负载、轮胎摩擦和电池电压均可能影响起转，仍需在有防倒保护的条件下验证。</p>
+<p>当前仅单独的对比实验使用补偿。A、B、C、RESET 短测及原起转实验均保持原逻辑。</p></section>
+<footer>本页仅做离线计算，无法操作电机。源数据保存在同目录的 deadzone-20261217.csv。</footer></main>
+<script>
+const el=id=>document.getElementById(id), range=el('slider');
+function update(){
+ const u=Number(range.value), a=Math.abs(u), t=Math.max(0,a<=50?(a-20)/30:(120-a)/70);
+ const extra=Math.round(20*t*t*(3-2*t)), out=Math.sign(u)*(a+extra);
+ el('label').textContent=(u/10).toFixed(1)+'%　→　'+(out/10).toFixed(1)+'%';
+ const x=55+4*a,y=260-Math.abs(out)*1.7;
+ el('cursor').setAttribute('cx',x);el('cursor').setAttribute('cy',y);
+ el('guide').setAttribute('d','M55 '+y+'H'+x+'V260');
+ let current=null;
+ document.querySelectorAll('tbody tr').forEach(r=>{const match=Number(r.dataset.input)===u;r.classList.toggle('on',match);if(match)current=r});
+ el('explain').textContent=current?'本档实测补偿后，左轮 '+current.cells[4].textContent+' 转/秒，右轮 '+current.cells[5].textContent+' 转/秒。':'该输入没有配对实测轮速。补偿增量为 '+(extra/10).toFixed(1)+' 个百分点。';
+}
+range.addEventListener('input',update);
+document.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{range.value=b.dataset.pwm;update()}));update();
+</script></html>

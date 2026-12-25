@@ -1,0 +1,125 @@
+{
+  "rows": [
+    {
+      "endTick": 109867,
+      "accel": -21.8,
+      "rate": -1.8,
+      "seq": 73,
+      "key": "S",
+      "ms": 810,
+      "turns": -0.23141023516654968,
+      "start": 0.9,
+      "peak": 5,
+      "reason": "ACCEL"
+    },
+    {
+      "endTick": 113127,
+      "accel": -36.6,
+      "rate": 11.4,
+      "seq": 74,
+      "key": "W",
+      "ms": 240,
+      "turns": -0.012820512056350708,
+      "start": -0.6,
+      "peak": 1.3,
+      "reason": "ACCEL"
+    },
+    {
+      "endTick": 114107,
+      "accel": 20.5,
+      "rate": 0,
+      "seq": 75,
+      "key": "W",
+      "ms": 80,
+      "turns": 0.010576922446489334,
+      "start": 0,
+      "peak": 0.8,
+      "reason": "ACCEL"
+    },
+    {
+      "endTick": 114747,
+      "accel": 18,
+      "rate": 20.8,
+      "seq": 76,
+      "key": "W",
+      "ms": 550,
+      "turns": 0.0407051257789135,
+      "start": -1.4,
+      "peak": 2,
+      "reason": "ACCEL"
+    },
+    {
+      "endTick": 115707,
+      "accel": -21.7,
+      "rate": 2.7,
+      "seq": 77,
+      "key": "W",
+      "ms": 290,
+      "turns": -0.035576920956373215,
+      "start": -2.2,
+      "peak": 2.2,
+      "reason": "ACCEL"
+    },
+    {
+      "endTick": 115877,
+      "accel": -9,
+      "rate": -25.1,
+      "seq": 78,
+      "key": "W",
+      "ms": 120,
+      "turns": 0.014743588864803314,
+      "start": 0.8,
+      "peak": 1.3,
+      "reason": "PERSIST"
+    },
+    {
+      "endTick": 117137,
+      "accel": 18.1,
+      "rate": 16,
+      "seq": 79,
+      "key": "W",
+      "ms": 290,
+      "turns": 0.007051281630992889,
+      "start": -0.4,
+      "peak": 1.5,
+      "reason": "ACCEL"
+    },
+    {
+      "endTick": 117857,
+      "accel": -35.7,
+      "rate": 0.8,
+      "seq": 80,
+      "key": "W",
+      "ms": 90,
+      "turns": -0.015705127269029617,
+      "start": -2,
+      "peak": 2.3,
+      "reason": "ACCEL"
+    },
+    {
+      "endTick": 119127,
+      "accel": 16.5,
+      "rate": 3,
+      "seq": 81,
+      "key": "W",
+      "ms": 580,
+      "turns": 0.007051281630992889,
+      "start": -2.1,
+      "peak": 2.4,
+      "reason": "REPEAT"
+    },
+    {
+      "endTick": 120987,
+      "accel": -18.5,
+      "rate": -7.4,
+      "seq": 82,
+      "key": "W",
+      "ms": 1060,
+      "turns": 0.28717947006225586,
+      "start": -1.4,
+      "peak": 4.3,
+      "reason": "ACCEL"
+    }
+  ],
+  "fault": null
+}

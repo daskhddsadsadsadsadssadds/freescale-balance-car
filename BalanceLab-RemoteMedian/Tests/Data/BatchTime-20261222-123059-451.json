@@ -1,0 +1,125 @@
+{
+  "rows": [
+    {
+      "endTick": 28842,
+      "accel": -41,
+      "rate": 0.5,
+      "seq": 5,
+      "key": "W",
+      "ms": 250,
+      "turns": -0.02211538329720497,
+      "start": -0.3,
+      "peak": 0.8,
+      "reason": "ACCEL"
+    },
+    {
+      "endTick": 29752,
+      "accel": 15.7,
+      "rate": 21.4,
+      "seq": 6,
+      "key": "W",
+      "ms": 260,
+      "turns": -0.007051281630992889,
+      "start": -0.1,
+      "peak": 0.4,
+      "reason": "COMBINED"
+    },
+    {
+      "endTick": 39732,
+      "accel": -19.9,
+      "rate": -5.3,
+      "seq": 7,
+      "key": "S",
+      "ms": 1580,
+      "turns": -0.04326922819018364,
+      "start": -0.2,
+      "peak": 4.5,
+      "reason": "ACCEL"
+    },
+    {
+      "endTick": 43152,
+      "accel": -21.6,
+      "rate": -13,
+      "seq": 8,
+      "key": "S",
+      "ms": 1540,
+      "turns": -0.006089746952056885,
+      "start": -0.6,
+      "peak": 6.8,
+      "reason": "ACCEL"
+    },
+    {
+      "endTick": 44412,
+      "accel": -50,
+      "rate": -28.2,
+      "seq": 9,
+      "key": "S",
+      "ms": 350,
+      "turns": 0.005769230425357819,
+      "start": -2.1,
+      "peak": 3.7,
+      "reason": "ACCEL"
+    },
+    {
+      "endTick": 45562,
+      "accel": -24,
+      "rate": -17.9,
+      "seq": 10,
+      "key": "S",
+      "ms": 210,
+      "turns": 0.043910253793001175,
+      "start": -0.1,
+      "peak": 3.4,
+      "reason": "ACCEL"
+    },
+    {
+      "endTick": 47052,
+      "accel": -19.5,
+      "rate": -23,
+      "seq": 11,
+      "key": "S",
+      "ms": 290,
+      "turns": 0.011858973652124405,
+      "start": -1.5,
+      "peak": 3.2,
+      "reason": "ACCEL"
+    },
+    {
+      "endTick": 48762,
+      "accel": 24.8,
+      "rate": -5.1,
+      "seq": 12,
+      "key": "S",
+      "ms": 90,
+      "turns": 0.01249999925494194,
+      "start": -1.5,
+      "peak": 2.4,
+      "reason": "ACCEL"
+    },
+    {
+      "endTick": 52192,
+      "accel": -18.3,
+      "rate": -6.2,
+      "seq": 13,
+      "key": "S",
+      "ms": 700,
+      "turns": -0.023397434502840042,
+      "start": -1,
+      "peak": 4.7,
+      "reason": "ACCEL"
+    },
+    {
+      "endTick": 54172,
+      "accel": -22.3,
+      "rate": -8.9,
+      "seq": 14,
+      "key": "S",
+      "ms": 470,
+      "turns": -0.013782050460577011,
+      "start": -2.2,
+      "peak": 5,
+      "reason": "ACCEL"
+    }
+  ],
+  "fault": null
+}

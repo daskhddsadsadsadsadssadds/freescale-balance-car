@@ -1,0 +1,47 @@
+[
+  {
+    "seq": 1,
+    "key": "W",
+    "ms": 500,
+    "turns": -0.00833333283662796,
+    "start": 0.2,
+    "peak": 3.7,
+    "reason": "ACCEL"
+  },
+  {
+    "seq": 2,
+    "key": "W",
+    "ms": 1520,
+    "turns": 0.5464743375778198,
+    "start": -0.2,
+    "peak": 6.5,
+    "reason": "COMBINED"
+  },
+  {
+    "seq": 3,
+    "key": "W",
+    "ms": 370,
+    "turns": 0.02371794730424881,
+    "start": 1.4,
+    "peak": 2.6,
+    "reason": "ACCEL"
+  },
+  {
+    "seq": 4,
+    "key": "W",
+    "ms": 500,
+    "turns": 0.018589742481708527,
+    "start": 1.8,
+    "peak": 3.8,
+    "reason": "ACCEL"
+  },
+  {
+    "seq": 5,
+    "key": "W",
+    "ms": 1350,
+    "turns": 0.35288459062576294,
+    "start": 1.2,
+    "peak": 6.5,
+    "reason": "ACCEL"
+  }
+]
