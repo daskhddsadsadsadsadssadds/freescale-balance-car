@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自平衡小车 · 三块板原理图生成清单</title>
+<style>
+:root{
+  --bg:#ffffff; --surface:#f6f7f9; --surface2:#eef0f3;
+  --border:#e3e5e8; --border2:#c9cdd2;
+  --text:#1f2329; --muted:#6b7280; --hint:#9aa1a9;
+  --red:#a32d2d; --red-bg:#fcebeb; --red-line:#e24b4a;
+  --blue:#185fa5; --blue-bg:#e6f1fb; --blue-line:#378add;
+  --green:#3b6d11; --green-bg:#eaf3de; --green-line:#639922;
+  --amber:#854f0b; --amber-bg:#faeeda; --amber-line:#ba7517;
+  --purple:#534ab7; --purple-bg:#eeedfe; --purple-line:#7f77dd;
+  --teal:#0f6e56; --teal-bg:#e1f5ee; --teal-line:#1d9e75;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; color:var(--text); background:var(--bg); line-height:1.6; padding:24px 20px 60px; max-width:1100px; margin:0 auto;}
+h1{font-size:22px; font-weight:600; margin-bottom:6px;}
+h2{font-size:18px; font-weight:600; margin:34px 0 12px; padding-bottom:8px; border-bottom:2px solid var(--border2);}
+h3{font-size:15px; font-weight:600; margin:20px 0 8px; color:var(--text);}
+.subtitle{color:var(--muted); font-size:13px; margin-bottom:24px;}
+.note{background:var(--surface); border-left:4px solid var(--blue-line); padding:10px 14px; border-radius:6px; font-size:13px; color:var(--text); margin:12px 0;}
+.warn{background:var(--amber-bg); border-left:4px solid var(--amber-line); padding:10px 14px; border-radius:6px; font-size:13px; margin:12px 0;}
+.crit{background:var(--red-bg); border-left:4px solid var(--red-line); padding:10px 14px; border-radius:6px; font-size:13px; margin:12px 0;}
+.board{border:1px solid var(--border); border-radius:12px; margin:18px 0; overflow:hidden;}
+.board-head{padding:14px 18px; font-weight:600; font-size:16px; display:flex; align-items:center; gap:10px;}
+.board-head .tag{font-size:12px; font-weight:500; padding:2px 10px; border-radius:20px; background:var(--surface2); color:var(--muted);}
+.board-body{padding:8px 18px 18px;}
+table{width:100%; border-collapse:collapse; font-size:13px; margin:10px 0;}
+th,td{border:1px solid var(--border); padding:7px 10px; text-align:left; vertical-align:top;}
+th{background:var(--surface); font-weight:600; white-space:nowrap;}
+td code, th code{font-family:"SF Mono",Consolas,monospace; font-size:12px; background:var(--surface2); padding:1px 5px; border-radius:4px;}
+.rid{color:var(--purple); font-weight:600;}
+.val{color:var(--green); font-weight:600;}
+.pin{color:var(--blue); font-weight:600;}
+svg{width:100%; height:auto; display:block; margin:14px 0;}
+svg text{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;}
+.section-tab{display:inline-block; font-size:12px; padding:2px 8px; border-radius:4px; margin-right:6px; color:#fff;}
+.tab-drv{background:var(--red);} .tab-pwr{background:var(--amber);} .tab-exp{background:var(--blue);}
+.legend{font-size:12px; color:var(--muted); margin:6px 0;}
+.kv{display:flex; gap:8px; flex-wrap:wrap; margin:6px 0;}
+.chip{font-size:12px; background:var(--surface2); padding:2px 8px; border-radius:4px; color:var(--text);}
+.flow{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; margin:10px 0;}
+.flow .arrow{color:var(--muted);}
+@media print{body{max-width:100%;} .board{break-inside:avoid;}}
+</style>
+</head>
+<body>
+
+<h1>自平衡小车 · 三块板原理图生成清单</h1>
+<p class="subtitle">STM32F103C8T6 + DRV8701 驱动 + MP2315/AMS1117 电源 | 对照本清单在立创EDA放器件连线即可</p>
+
+<div class="note"><strong>使用说明：</strong>每块板下方有「模块接线图(SVG) + 器件表 + 逐根连线清单」。器件表里的「库搜索词」直接复制到立创EDA元件库搜索框即可找到带封装的现成器件。连线清单用 <code>网络名</code> 标注，同名网络在原理图中自动连通（用网络标签，不用拉长线）。</div>
+
+<div class="flow">
+  <span class="chip" style="background:#fcebeb;color:#a32d2d;">① 驱动板（DRV8701）</span>
+  <span class="arrow">→</span>
+  <span class="chip" style="background:#faeeda;color:#854f0b;">② 电源板（Buck+LDO）</span>
+  <span class="arrow">→</span>
+  <span class="chip" style="background:#e6f1fb;color:#185fa5;">③ 拓展板（主板）</span>
+</div>
+
+<!-- ============ 一、驱动板 ============ -->
+<h2><span class="section-tab tab-drv">板 1</span>驱动板（DRV8701 ×2 + MOSFET ×8）</h2>
+
+<div class="note"><strong>说明：</strong>一块板载 2 路电机（左右各一套 H 桥）。两路电路完全对称，画好左路后复制、改网络名（L→R）即可。驱动板 VM 由电池 12V 直供，不经过电源板。</div>
+
+<div class="crit"><strong>致命项提醒：</strong>① VCP/CPH/CPL 三个电荷泵电容缺了高侧 MOS 不导通；② 采样电阻 25mΩ 之前是 SP/SN 短接，必须拆开串入电阻。</div>
+
+<h3>单路（左电机 L）完整接线图</h3>
+<svg viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>DRV8701E 单路驱动电路接线图</title>
+<desc>DRV8701E 驱动芯片外围器件接线示意</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+<rect x="20" y="20" width="320" height="520" rx="10" fill="#fcebeb" stroke="#e24b4a" stroke-width="1"/>
+<text x="180" y="44" text-anchor="middle" font-size="14" font-weight="600" fill="#a32d2d">DRV8701E（左路）</text>
+<line x1="60" y1="58" x2="300" y2="58" stroke="#e24b4a" stroke-width="0.5"/>
+<g font-size="11" fill="#1f2329">
+<text x="40" y="82">VM(1)  电源 12V + 去耦</text>
+<text x="40" y="102">VCP(2) → 1µF/16V → VM</text>
+<text x="40" y="122">CPH(3) ←0.1µF→ CPL(4)</text>
+<text x="40" y="142">AVDD(5) → 1µF → GND</text>
+<text x="40" y="162">DVDD(6) → 1µF → GND</text>
+<text x="40" y="182">nSLEEP → NSLEEP(共用)</text>
+<text x="40" y="202">EN → L-EN (PWM)</text>
+<text x="40" y="222">PH → L-DIR (方向)</text>
+<text x="40" y="242">IDRIVE → 18kΩ → GND</text>
+<text x="40" y="262">nFAULT → 10k上拉 + LED</text>
+<text x="40" y="282">SO → SO_L (ADC)</text>
+<text x="40" y="302">SP → 采样电阻高端</text>
+<text x="40" y="322">SN → 采样电阻低端</text>
+<text x="40" y="362" fill="#a32d2d" font-weight="600">栅极输出：</text>
+<text x="40" y="382">GH1 → Q1栅极</text>
+<text x="40" y="402">GL1 → Q2栅极</text>
+<text x="40" y="422">GH2 → Q3栅极</text>
+<text x="40" y="442">GL2 → Q4栅极</text>
+<text x="40" y="462">SH1 → Q1源/Q2漏 = M+</text>
+<text x="40" y="482">SH2 → Q3源/Q4漏 = M-</text>
+</g>
+
+<rect x="380" y="20" width="300" height="250" rx="10" fill="#fff" stroke="#a32d2d" stroke-width="1"/>
+<text x="530" y="44" text-anchor="middle" font-size="13" font-weight="600" fill="#a32d2d">H 桥（4×N-MOS TPH1R403NL）</text>
+<g font-size="11" fill="#1f2329">
+<rect x="400" y="60" width="120" height="36" rx="5" fill="#eef0f3" stroke="#c9cdd2"/>
+<text x="460" y="82" text-anchor="middle">Q1 高侧</text>
+<rect x="540" y="60" width="120" height="36" rx="5" fill="#eef0f3" stroke="#c9cdd2"/>
+<text x="600" y="82" text-anchor="middle">Q3 高侧</text>
+<rect x="400" y="180" width="120" height="36" rx="5" fill="#eef0f3" stroke="#c9cdd2"/>
+<text x="460" y="202" text-anchor="middle">Q2 低侧</text>
+<rect x="540" y="180" width="120" height="36" rx="5" fill="#eef0f3" stroke="#c9cdd2"/>
+<text x="600" y="202" text-anchor="middle">Q4 低侧</text>
+<text x="460" y="140" text-anchor="middle" fill="#185fa5">SH1 = 电机 M+</text>
+<text x="600" y="140" text-anchor="middle" fill="#185fa5">SH2 = 电机 M-</text>
+<text x="460" y="246" text-anchor="middle" fill="#3b6d11">源极 → SP（采样高端）</text>
+<text x="600" y="246" text-anchor="middle" fill="#3b6d11">源极 → 同 SP</text>
+<line x1="460" y1="96" x2="460" y2="180" stroke="#c9cdd2" stroke-width="1"/>
+<line x1="600" y1="96" x2="600" y2="180" stroke="#c9cdd2" stroke-width="1"/>
+<line x1="530" y1="78" x2="530" y2="78" stroke="#a32d2d" stroke-width="1"/>
+</g>
+
+<rect x="380" y="300" width="300" height="240" rx="10" fill="#fff" stroke="#639922" stroke-width="1"/>
+<text x="530" y="324" text-anchor="middle" font-size="13" font-weight="600" fill="#3b6d11">采样 + 外围</text>
+<g font-size="11" fill="#1f2329">
+<rect x="400" y="340" width="130" height="36" rx="5" fill="#eaf3de" stroke="#639922"/>
+<text x="465" y="362" text-anchor="middle" font-weight="600">25mΩ 采样电阻</text>
+<text x="465" y="388" text-anchor="middle" fill="#3b6d11">SP ← 高端 · 低端 → SN</text>
+<text x="465" y="404" text-anchor="middle" fill="#3b6d11">SN → GND</text>
+<text x="40" y="0" opacity="0"></text>
+<rect x="560" y="340" width="100" height="36" rx="5" fill="#e6f1fb" stroke="#378add"/>
+<text x="610" y="362" text-anchor="middle">续流二极管</text>
+<text x="610" y="388" text-anchor="middle" fill="#185fa5">1N5819W ×4</text>
+<text x="400" y="470" fill="#854f0b">电荷泵：VCP=1µF, CPH-CPL=0.1µF</text>
+<text x="400" y="492" fill="#854f0b">IDRIVE=18kΩ, nFAULT=10k上拉</text>
+<text x="400" y="514" fill="#854f0b">VM去耦：10µF+0.1µF</text>
+</g>
+
+<rect x="720" y="20" width="160" height="150" rx="10" fill="#e6f1fb" stroke="#378add" stroke-width="1"/>
+<text x="800" y="44" text-anchor="middle" font-size="13" font-weight="600" fill="#185fa5">接口(12P排针)</text>
+<g font-size="11" fill="#1f2329">
+<text x="740" y="70">VM, GND(粗线)</text>
+<text x="740" y="90">L-EN(PA8)</text>
+<text x="740" y="110">L-DIR(PB0)</text>
+<text x="740" y="130">NSLEEP(PB8)</text>
+<text x="740" y="150">SO_L(PB13)</text>
+</g>
+
+<rect x="720" y="200" width="160" height="110" rx="10" fill="#faeeda" stroke="#ba7517" stroke-width="1"/>
+<text x="800" y="224" text-anchor="middle" font-size="13" font-weight="600" fill="#854f0b">电机端子</text>
+<g font-size="11" fill="#1f2329">
+<text x="740" y="250">M+ (SH1)</text>
+<text x="740" y="270">M- (SH2)</text>
+<text x="740" y="290">编码器 A/B → 拓展板</text>
+</g>
+</svg>
+
+<h3>驱动板器件清单</h3>
+<table>
+<thead><tr><th>位号</th><th>器件</th><th>型号</th><th>数量</th><th>封装</th><th>库搜索词</th></tr></thead>
+<tbody>
+<tr><td class="rid">U1/U2</td><td>栅极驱动</td><td>DRV8701ERGER</td><td>2</td><td>VQFN-24</td><td><code>DRV8701E</code></td></tr>
+<tr><td class="rid">Q1~Q8</td><td>N-MOSFET</td><td>TPH1R403NL</td><td>8</td><td>DFN/SOP</td><td><code>TPH1R403NL</code></td></tr>
+<tr><td class="rid">D1~D8</td><td>续流二极管</td><td>1N5819W</td><td>8</td><td>SOD-123</td><td><code>1N5819W</code></td></tr>
+<tr><td class="rid">Rs1/Rs2</td><td>采样电阻</td><td>25mΩ</td><td>2</td><td>2512</td><td><code>25mR 2512</code></td></tr>
+<tr><td class="rid">C1/C2</td><td>电荷泵电容</td><td>1µF/16V</td><td>2</td><td>0603/0805</td><td><code>1uF 16V</code></td></tr>
+<tr><td class="rid">C3/C4</td><td>飞跨电容</td><td>0.1µF</td><td>2</td><td>0603</td><td><code>0.1uF</code></td></tr>
+<tr><td class="rid">C5~C8</td><td>去耦电容</td><td>1µF</td><td>4</td><td>0603</td><td><code>1uF</code></td></tr>
+<tr><td class="rid">C9/C10</td><td>VM 去耦</td><td>10µF+0.1µF</td><td>各2</td><td>0805</td><td><code>10uF</code></td></tr>
+<tr><td class="rid">R1/R2</td><td>IDRIVE 电阻</td><td>18kΩ</td><td>2</td><td>0603</td><td><code>18k</code></td></tr>
+<tr><td class="rid">R3/R4</td><td>nFAULT 上拉</td><td>10kΩ</td><td>2</td><td>0603</td><td><code>10k</code></td></tr>
+<tr><td class="rid">LED1/LED2</td><td>故障指示</td><td>LED 红色</td><td>2</td><td>0805</td><td><code>LED</code></td></tr>
+<tr><td class="rid">J1</td><td>电源座</td><td>XT30U-M</td><td>1</td><td>—</td><td><code>XT30</code></td></tr>
+<tr><td class="rid">J2/J3</td><td>电机端子</td><td>KF301/XH2.54</td><td>2</td><td>—</td><td><code>KF301</code></td></tr>
+<tr><td class="rid">P1</td><td>控制排针</td><td>2×6P</td><td>1</td><td>2.54mm</td><td><code>排针 2*6</code></td></tr>
+</tbody>
+</table>
+
+<h3>驱动板逐根连线清单（每路）</h3>
+<table>
+<thead><tr><th>DRV8701E 引脚</th><th>连接到</th><th>取值/说明</th></tr></thead>
+<tbody>
+<tr><td class="pin">VM</td><td>电池 12V</td><td>10µF+0.1µF 去耦到 GND</td></tr>
+<tr><td class="pin">VCP</td><td>→ VM</td><td class="val">1µF/16V</td></tr>
+<tr><td class="pin">CPH ↔ CPL</td><td>飞跨电容</td><td class="val">0.1µF</td></tr>
+<tr><td class="pin">AVDD / DVDD</td><td>→ GND</td><td class="val">各 1µF</td></tr>
+<tr><td class="pin">GH1/GL1</td><td>Q1/Q2 栅极</td><td>半桥 A</td></tr>
+<tr><td class="pin">GH2/GL2</td><td>Q3/Q4 栅极</td><td>半桥 B</td></tr>
+<tr><td class="pin">SH1 / SH2</td><td>Q1源/Q2漏 = M+；Q3源/Q4漏 = M-</td><td>接电机端子</td></tr>
+<tr><td class="pin">SP / SN</td><td>采样电阻两端（SP高端，SN低端→GND）</td><td class="val">25mΩ</td></tr>
+<tr><td class="pin">IDRIVE</td><td>→ GND</td><td class="val">18kΩ</td></tr>
+<tr><td class="pin">PH</td><td>L-DIR / R-DIR</td><td>PB0 / PB1</td></tr>
+<tr><td class="pin">EN</td><td>L-EN / R-EN</td><td>PA8 / PA11（PWM）</td></tr>
+<tr><td class="pin">nSLEEP</td><td>NSLEEP（两路共用）</td><td>PB8</td></tr>
+<tr><td class="pin">nFAULT</td><td>10kΩ 上拉到 3.3V + LED</td><td>开漏</td></tr>
+<tr><td class="pin">SO</td><td>SO_L / SO_R</td><td>PB13 / PB14（ADC）</td></tr>
+</tbody>
+</table>
+
+<!-- ============ 二、电源板 ============ -->
+<h2><span class="section-tab tab-pwr">板 2</span>电源板（MP2315 Buck → AMS1117 LDO）</h2>
+
+<div class="note"><strong>说明：</strong>12V 输入 → MP2315 降压到 5V → AMS1117 降到 3.3V。输出 5V/3.3V/GND 给拓展板。电感 4.7µH，反馈电阻 R1=100k、R2=18.7k（输出 5V）。</div>
+
+<h3>电源板完整接线图</h3>
+<svg viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>电源板 Buck+LDO 电路接线图</title>
+<desc>MP2315 降压到 5V，AMS1117 降压到 3.3V</desc>
+<defs>
+<marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+<rect x="20" y="20" width="200" height="120" rx="10" fill="#faeeda" stroke="#ba7517" stroke-width="1"/>
+<text x="120" y="44" text-anchor="middle" font-size="13" font-weight="600" fill="#854f0b">电源输入</text>
+<g font-size="11" fill="#1f2329">
+<text x="40" y="72">XT30 母座（12V）</text>
+<text x="40" y="92">拨动开关 SS12D10G5</text>
+<text x="40" y="112">SS34 反接保护</text>
+<text x="40" y="132">100µF + 100nF 滤波</text>
+</g>
+
+<rect x="260" y="20" width="290" height="240" rx="10" fill="#faeeda" stroke="#ba7517" stroke-width="1"/>
+<text x="405" y="44" text-anchor="middle" font-size="14" font-weight="600" fill="#854f0b">MP2315 Buck（12V→5V）</text>
+<g font-size="11" fill="#1f2329">
+<text x="280" y="72">VIN ← 12V</text>
+<text x="280" y="92">Cin: 22µF + 0.1µF</text>
+<text x="280" y="112">SW → 电感 4.7µH</text>
+<text x="280" y="132">BST → SW: 0.1µF + 10Ω</text>
+<text x="280" y="152">VCC → GND: 0.1µF</text>
+<text x="280" y="172">FB: R1=100k(上), R2=18.7k(下)</text>
+<text x="280" y="192">EN: 分压或直连 VIN</text>
+<text x="280" y="212" fill="#3b6d11" font-weight="600">输出 5V</text>
+<text x="280" y="232">Cout: 22µF×2 + 0.1µF</text>
+</g>
+
+<rect x="590" y="20" width="250" height="200" rx="10" fill="#faeeda" stroke="#ba7517" stroke-width="1"/>
+<text x="715" y="44" text-anchor="middle" font-size="14" font-weight="600" fill="#854f0b">AMS1117 LDO（5V→3.3V）</text>
+<g font-size="11" fill="#1f2329">
+<text x="610" y="72">VIN ← 5V</text>
+<text x="610" y="92">输入电容 10µF</text>
+<text x="610" y="112">VOUT → 3.3V</text>
+<text x="610" y="132">输出电容 22µF</text>
+<text x="610" y="152" fill="#3b6d11" font-weight="600">输出 3.3V</text>
+</g>
+
+<rect x="590" y="250" width="250" height="90" rx="10" fill="#eaf3de" stroke="#639922" stroke-width="1"/>
+<text x="715" y="274" text-anchor="middle" font-size="13" font-weight="600" fill="#3b6d11">输出接口（接拓展板）</text>
+<g font-size="11" fill="#1f2329">
+<text x="610" y="300">5V · 3.3V · GND</text>
+<text x="610" y="320">排针 1×4</text>
+</g>
+
+<line x1="220" y1="80" x2="260" y2="80" stroke="#ba7517" stroke-width="1.5" marker-end="url(#arrow2)"/>
+<line x1="550" y1="140" x2="590" y2="90" stroke="#ba7517" stroke-width="1.5" marker-end="url(#arrow2)"/>
+<line x1="715" y1="220" x2="715" y2="250" stroke="#639922" stroke-width="1.5" marker-end="url(#arrow2)"/>
+</svg>
+
+<h3>电源板器件清单</h3>
+<table>
+<thead><tr><th>位号</th><th>器件</th><th>型号/值</th><th>数量</th><th>封装</th><th>库搜索词</th></tr></thead>
+<tbody>
+<tr><td class="rid">U1</td><td>Buck 芯片</td><td>MP2315</td><td>1</td><td>TSOT23-8</td><td><code>MP2315</code></td></tr>
+<tr><td class="rid">U2</td><td>LDO</td><td>AMS1117-3.3</td><td>1</td><td>SOT-223</td><td><code>AMS1117-3.3</code></td></tr>
+<tr><td class="rid">L1</td><td>功率电感</td><td>4.7µH（≥1.5A）</td><td>1</td><td>CD43/一体成型</td><td><code>4.7uH 功率电感</code></td></tr>
+<tr><td class="rid">D1</td><td>反接保护</td><td>SS34 肖特基</td><td>1</td><td>SMA</td><td><code>SS34</code></td></tr>
+<tr><td class="rid">Cin1</td><td>输入电容</td><td>22µF + 0.1µF</td><td>各1</td><td>0805/0603</td><td><code>22uF</code></td></tr>
+<tr><td class="rid">Cout1</td><td>输出电容</td><td>22µF×2 + 0.1µF</td><td>3</td><td>0805</td><td><code>22uF</code></td></tr>
+<tr><td class="rid">R1/R2</td><td>反馈电阻</td><td>100k / 18.7k</td><td>各1</td><td>0603</td><td><code>100k</code></td></tr>
+<tr><td class="rid">Cbst</td><td>自举电容</td><td>0.1µF + 10Ω</td><td>1</td><td>0603</td><td><code>0.1uF</code></td></tr>
+<tr><td class="rid">Cin2/Cout2</td><td>LDO 电容</td><td>10µF / 22µF</td><td>各1</td><td>0805</td><td><code>10uF</code></td></tr>
+<tr><td class="rid">SW1</td><td>拨动开关</td><td>SS12D10G5</td><td>1</td><td>—</td><td><code>SS12D00</code></td></tr>
+<tr><td class="rid">J1</td><td>电池座</td><td>XT30U-F</td><td>1</td><td>—</td><td><code>XT30</code></td></tr>
+<tr><td class="rid">J2</td><td>输出排针</td><td>1×4P</td><td>1</td><td>2.54mm</td><td><code>排针 1*4</code></td></tr>
+</tbody>
+</table>
+
+<div class="warn"><strong>MP2315 提示：</strong>MPS 官网标注 MP2315「不推荐新设计」，可选替代 MP2380（同规格）。原理和计算通用，仅反馈基准/频率略异。画板前确认最终型号。</div>
+
+<!-- ============ 三、拓展板 ============ -->
+<h2><span class="section-tab tab-exp">板 3</span>拓展板（核心板插座 + 外设接口 + 调试）</h2>
+
+<div class="note"><strong>说明：</strong>拓展板不画降压电路（降压已独立到电源板），只做：① 电源输入接口 ② 核心板插座 ③ 外设接口 ④ 调试区 + 测试点。核心板用排母（2×20），外设用排针引出。</div>
+
+<h3>拓展板核心板插座引脚表（照 02 笔记）</h3>
+<table>
+<thead><tr><th>引脚</th><th>网络标签</th><th>功能</th><th>引脚</th><th>网络标签</th><th>功能</th></tr></thead>
+<tbody>
+<tr><td class="pin">PA0</td><td>ENC_L_A</td><td>左编码器 A</td><td class="pin">PB6</td><td>I2C1_SCL</td><td>IMU 时钟</td></tr>
+<tr><td class="pin">PA1</td><td>ENC_L_B</td><td>左编码器 B</td><td class="pin">PB7</td><td>I2C1_SDA</td><td>IMU 数据</td></tr>
+<tr><td class="pin">PA6</td><td>ENC_R_A</td><td>右编码器 A</td><td class="pin">PB8</td><td>NSLEEP</td><td>驱动休眠</td></tr>
+<tr><td class="pin">PA7</td><td>ENC_R_B</td><td>右编码器 B</td><td class="pin">PB9</td><td>—（备用）</td><td>备用</td></tr>
+<tr><td class="pin">PA8</td><td>L-EN</td><td>左电机 PWM</td><td class="pin">PB10</td><td>BT_TX</td><td>蓝牙 TX</td></tr>
+<tr><td class="pin">PA9</td><td>UART1_TX</td><td>调试 TX</td><td class="pin">PB11</td><td>BT_RX</td><td>蓝牙 RX</td></tr>
+<tr><td class="pin">PA10</td><td>UART1_RX</td><td>调试 RX</td><td class="pin">PB12</td><td>nFAULT</td><td>故障指示</td></tr>
+<tr><td class="pin">PA11</td><td>R-EN</td><td>右电机 PWM</td><td class="pin">PB13</td><td>SO_L</td><td>左电流 ADC</td></tr>
+<tr><td class="pin">PB0</td><td>L-DIR</td><td>左方向</td><td class="pin">PB14</td><td>SO_R</td><td>右电流 ADC</td></tr>
+<tr><td class="pin">PB1</td><td>R-DIR</td><td>右方向</td><td class="pin">PB15</td><td>LED</td><td>状态灯</td></tr>
+<tr><td class="pin">PA13</td><td>SWDIO</td><td>SWD（保留）</td><td class="pin">PB2</td><td>BOOT1</td><td>不占用</td></tr>
+<tr><td class="pin">PA14</td><td>SWCLK</td><td>SWD（保留）</td><td class="pin">3.3V</td><td>VCC_3V3</td><td>电源</td></tr>
+</tbody>
+</table>
+
+<h3>外设接口清单（排针）</h3>
+<table>
+<thead><tr><th>接口</th><th>针数</th><th>内容</th><th>上拉/说明</th></tr></thead>
+<tbody>
+<tr><td>驱动接口</td><td>12P</td><td>L-EN/R-EN/L-DIR/R-DIR/NSLEEP/SO_L/SO_R/VM/GND</td><td>VM、GND 用粗线</td></tr>
+<tr><td>编码器 ×2</td><td>各 4P</td><td>ENC_x_A / ENC_x_B / 3.3V / GND</td><td>A/B 加 4.7k~10k 上拉</td></tr>
+<tr><td>IMU（MPU6050）</td><td>4P</td><td>SCL / SDA / 3.3V / GND</td><td>SCL/SDA 加 4.7k 上拉（地址 0x68）</td></tr>
+<tr><td>OLED（SSD1306）</td><td>4P</td><td>SCL / SDA / 3.3V / GND</td><td>与 IMU 共用 I²C 总线（地址 0x3C）</td></tr>
+<tr><td>串口调试</td><td>4P</td><td>UART1_TX / UART1_RX / GND（+3.3V 可选）</td><td>外接 USB-TTL</td></tr>
+<tr><td>蓝牙 HC-05</td><td>4P</td><td>BT_TX / BT_RX / 5V / GND</td><td>UART3，RXD 需 1k/2k 分压</td></tr>
+<tr><td>SWD</td><td>4P</td><td>SWDIO / SWCLK / 3.3V / GND</td><td>烧录调试</td></tr>
+<tr><td>电源输入</td><td>4P</td><td>5V / 3.3V / GND（+VM 转给驱动）</td><td>从电源板接</td></tr>
+</tbody>
+</table>
+
+<h3>拓展板器件清单</h3>
+<table>
+<thead><tr><th>位号</th><th>器件</th><th>值/型号</th><th>数量</th><th>库搜索词</th></tr></thead>
+<tbody>
+<tr><td class="rid">P1</td><td>核心板插座</td><td>排母 2×20</td><td>1</td><td><code>排母 2*20</code></td></tr>
+<tr><td class="rid">P2</td><td>驱动接口排针</td><td>2×6P</td><td>1</td><td><code>排针 2*6</code></td></tr>
+<tr><td class="rid">P3~P7</td><td>编码器/IMU/OLED 排针</td><td>1×4P</td><td>各1</td><td><code>排针 1*4</code></td></tr>
+<tr><td class="rid">P8</td><td>串口排针</td><td>1×4P</td><td>1</td><td><code>排针 1*4</code></td></tr>
+<tr><td class="rid">P9</td><td>蓝牙 HC-05 排针</td><td>1×4P</td><td>1</td><td><code>排针 1*4</code></td></tr>
+<tr><td class="rid">P8</td><td>SWD 排针</td><td>1×4P</td><td>1</td><td><code>排针 1*4</code></td></tr>
+<tr><td class="rid">P9</td><td>电源输入排针</td><td>1×4P</td><td>1</td><td><code>排针 1*4</code></td></tr>
+<tr><td class="rid">R1~R8</td><td>上拉电阻</td><td>4.7kΩ（编码器 AB + I²C）</td><td>8</td><td><code>4.7k</code></td></tr>
+<tr><td class="rid">C1~C6</td><td>去耦电容</td><td>100nF</td><td>6</td><td><code>0.1uF</code></td></tr>
+<tr><td class="rid">LED1</td><td>电源指示灯</td><td>LED + 限流电阻 1k</td><td>1</td><td><code>LED</code></td></tr>
+<tr><td class="rid">LED2</td><td>状态灯</td><td>接 PB15</td><td>1</td><td><code>LED</code></td></tr>
+<tr><td class="rid">SW1</td><td>复位按键</td><td>轻触开关</td><td>1</td><td><code>轻触开关</code></td></tr>
+<tr><td class="rid">TP1~TP8</td><td>测试点</td><td>3.3V/5V/VM/GND/PWM/I²C</td><td>8</td><td><code>测试点</code></td></tr>
+<tr><td class="rid">—</td><td>安装孔</td><td>M3 ×4</td><td>4</td><td><code>安装孔 M3</code></td></tr>
+</tbody>
+</table>
+
+<div class="note"><strong>画图顺序建议：</strong>① 驱动板 → ② 电源板 → ③ 拓展板。驱动板器件最明确（可直接对照团队参考工程 <code>DRV8701驱动板.epro2</code>），电源板选型计算已定，拓展板是排针+网络标签的重复劳动。</div>
+
+<div class="warn"><strong>两个全局注意点：</strong>① 编码器供电 3.3V，PA0/PA1/PA6/PA7 直连，无需电平转换；② 电源网络命名统一：<code>VM=12V</code>、<code>VCC_5V</code>、<code>VCC_3V3</code>、<code>GND</code>，别混用。</div>
+
+</body>
+</html>
